@@ -1,12 +1,12 @@
 import '@servicenow/sdk/global'
-import { BusinessRule, ClientScript } from '@servicenow/sdk/core'
+import { BusinessRule, ClientScript, DateColumn, StringColumn, Table } from '@servicenow/sdk/core'
 import { showStateUpdate } from '../server/script.js'
 
 //creates a client script that pops up 'Table loaded successfully!!' message every time todo record is loaded
 ClientScript({
     $id: Now.ID['cs0'],
     name: 'my_client_script',
-    table: 'incident',
+    table: 'x_73658_task_mgt_to_do',
     active: true,
     applies_extended: false,
     global: true,
@@ -19,12 +19,30 @@ ClientScript({
         g_form.addInfoMessage("Table loaded successfully!!")
     }`,
 })
+Table({
+    name: 'x_73658_task_mgt_to_do',
+    label: "To-Do Items",
+    extends: 'task',
+    schema: {
+        deadline: DateColumn({ label: 'Deadline' }),
+        matrix: StringColumn({
+            label: 'Matrix',
+            choices: {
+                do: { label: 'Urgent and Important' },
+                decide: { label: 'Important but Not Urgent' },
+                delegate: { label: 'Urgent but Not Important' },
+                delete: { label: 'Neither Urgent nor Important' },
+            },
+        }),
+        task: StringColumn({ label: 'Task', maxLength: 120 }),
+    },
+}) 
 
 //creates a business rule that pops up state change message whenever a todo record is updated
 BusinessRule({
     $id: Now.ID['br0'],
     action: ['update'],
-    table: 'incident',
+    table: 'x_73658_task_mgt_to_do',
     script: showStateUpdate,
     name: 'LogStateChange',
     order: 100,
